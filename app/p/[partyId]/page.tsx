@@ -127,6 +127,7 @@ async function PartyRoomContent({
 
       <PartyRoomTabs
         partyId={party.id}
+        partyStartsAt={party.startsAt}
         themeId={party.themeId}
         blobAccess={blobAccess}
         initialMembers={members}

@@ -13,6 +13,7 @@ import {
   UserX,
 } from "lucide-react";
 import type { AuthorizedPartyRoom, HostMemberView } from "@/lib/parties";
+import { computeArrivalMap } from "@/lib/arrival-badges";
 import { QrScanner } from "@/components/qr-scanner";
 import {
   PATTERNS,
@@ -201,6 +202,8 @@ export function HostConsole({
   const declined = members.filter(
     (m) => m.status === "rejected" || m.status === "removed"
   );
+  const arrivalMap = computeArrivalMap(members, initialParty.startsAt);
+  const checkedInCount = approved.filter((m) => Boolean(m.checkedInAt)).length;
 
   return (
     <div className="space-y-6">
@@ -362,9 +365,16 @@ export function HostConsole({
 
       {/* Approved Guests */}
       <section className="rounded-3xl border border-emerald-900/10 bg-white p-5 shadow-sm">
-        <h2 className="text-base font-semibold text-emerald-950">
-          Approved guests ({approved.length})
-        </h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-base font-semibold text-emerald-950">
+            Approved guests ({approved.length})
+          </h2>
+          {approved.length > 0 ? (
+            <span className="text-xs font-semibold text-emerald-900/70">
+              {checkedInCount}/{approved.length} arrived
+            </span>
+          ) : null}
+        </div>
         {approved.length === 0 ? (
           <p className="mt-2 text-xs text-emerald-900/65">
             Approved guests will appear here.
@@ -402,7 +412,11 @@ export function HostConsole({
                   {m.checkedInAt ? (
                     <span className="inline-flex items-center gap-1 rounded-xl bg-emerald-100 px-2.5 py-1.5 text-xs font-semibold text-emerald-900">
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      In
+                      {arrivalMap.get(m.id)?.badge?.emoji || "In"}{" "}
+                      {new Date(m.checkedInAt).toLocaleTimeString([], {
+                        hour: "numeric",
+                        minute: "2-digit",
+                      })}
                     </span>
                   ) : (
                     <button
