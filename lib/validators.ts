@@ -140,3 +140,11 @@ export const updateCardSchema = z.object({
 });
 
 export type UpdateCardInput = z.infer<typeof updateCardSchema>;
+
+export const createPhotoSchema = z.object({
+  url: z.string().url("Invalid photo URL"),
+  width: z.number().int().min(1).max(4000),
+  height: z.number().int().min(1).max(4000),
+});
+
+export type CreatePhotoInput = z.infer<typeof createPhotoSchema>;

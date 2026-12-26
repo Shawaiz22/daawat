@@ -12,8 +12,9 @@ import {
   Users,
   Utensils,
 } from "lucide-react";
-import type { PartyRoomMemberView } from "@/lib/parties";
+import type { PartyPhotoView, PartyRoomMemberView } from "@/lib/parties";
 import { getTheme } from "@/lib/themes";
+import { PartyGallery } from "@/components/party-gallery";
 import {
   DISH_CATEGORIES,
   DISH_CATEGORY_LABELS,
@@ -65,12 +66,16 @@ function getImbalanceWarning(
 export function PartyRoomTabs({
   partyId,
   themeId,
+  blobAccess,
   initialMembers,
+  initialPhotos,
   myInitialDish,
 }: {
   partyId: string;
   themeId: string;
+  blobAccess: "public" | "private";
   initialMembers: PartyRoomMemberView[];
+  initialPhotos: PartyPhotoView[];
   myInitialDish: {
     dishName: string;
     dishCategory: DishCategory;
@@ -388,15 +393,12 @@ export function PartyRoomTabs({
       ) : null}
 
       {activeTab === "gallery" ? (
-        <section className="rounded-3xl border border-emerald-900/10 bg-white p-6 text-center shadow-sm">
-          <Camera className="mx-auto h-7 w-7 text-emerald-900/50" />
-          <p className="mt-2 text-sm font-semibold text-emerald-950">
-            Photo gallery coming in Phase 6
-          </p>
-          <p className="mt-1 text-xs text-emerald-900/70">
-            Approved guests will be able to upload and view party photos here.
-          </p>
-        </section>
+        <PartyGallery
+          partyId={partyId}
+          themeId={themeId}
+          blobAccess={blobAccess}
+          initialPhotos={initialPhotos}
+        />
       ) : null}
     </div>
   );

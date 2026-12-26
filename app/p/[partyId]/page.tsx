@@ -3,7 +3,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Calendar, MapPin, QrCode, Settings } from "lucide-react";
 import { auth } from "@/auth";
-import { getAuthorizedPartyRoom, getPartyRoomMembers } from "@/lib/parties";
+import {
+  getAuthorizedPartyRoom,
+  getPartyPhotos,
+  getPartyRoomMembers,
+} from "@/lib/parties";
 import { getTheme } from "@/lib/themes";
 import { ThemeSurface } from "@/components/theme-surface";
 import { FormattedDate } from "@/components/formatted-date";
@@ -42,7 +46,12 @@ async function PartyRoomContent({
   }
 
   const { party, membership } = data;
-  const members = await getPartyRoomMembers(party.id, session.user.id);
+  const [members, photos] = await Promise.all([
+    getPartyRoomMembers(party.id, session.user.id),
+    getPartyPhotos(party.id, session.user.id, membership.role === "host"),
+  ]);
+  const blobAccess =
+    process.env.BLOB_ACCESS === "private" ? "private" : "public";
   const theme = getTheme(party.themeId);
 
   return (
@@ -112,7 +121,9 @@ async function PartyRoomContent({
       <PartyRoomTabs
         partyId={party.id}
         themeId={party.themeId}
+        blobAccess={blobAccess}
         initialMembers={members}
+        initialPhotos={photos}
         myInitialDish={{
           dishName: membership.dishName,
           dishCategory: membership.dishCategory,

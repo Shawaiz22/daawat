@@ -335,6 +335,79 @@ export async function getPartyRoomMembers(
   });
 }
 
+export interface PhotoDoc {
+  _id: ObjectId;
+  partyId: string;
+  uploaderId: string;
+  url: string;
+  width: number;
+  height: number;
+  createdAt: Date;
+}
+
+export interface PartyPhotoView {
+  id: string;
+  src: string;
+  downloadSrc: string;
+  width: number;
+  height: number;
+  uploaderName: string;
+  canDelete: boolean;
+  createdAt: string;
+}
+
+/**
+ * Returns gallery photos for an authorized party room.
+ * Exposes app-gated proxy URLs instead of raw Blob URLs.
+ */
+export async function getPartyPhotos(
+  partyId: string,
+  currentUserId: string,
+  isHost: boolean
+): Promise<PartyPhotoView[]> {
+  if (!ObjectId.isValid(partyId)) return [];
+
+  const db = await getDb();
+  const photos = await db
+    .collection<PhotoDoc>("photos")
+    .find({ partyId })
+    .sort({ createdAt: -1 })
+    .toArray();
+
+  if (photos.length === 0) return [];
+
+  const uploaderIds = Array.from(new Set(photos.map((p) => p.uploaderId)))
+    .filter((id) => ObjectId.isValid(id))
+    .map((id) => new ObjectId(id));
+
+  const users =
+    uploaderIds.length > 0
+      ? await db
+          .collection<{ _id: ObjectId; name?: string }>("users")
+          .find(
+            { _id: { $in: uploaderIds } },
+            { projection: { name: 1 } }
+          )
+          .toArray()
+      : [];
+
+  const userMap = new Map(users.map((u) => [u._id.toString(), u.name || "Guest"]));
+
+  return photos.map((p) => {
+    const id = p._id.toString();
+    return {
+      id,
+      src: `/api/parties/${partyId}/photos/${id}`,
+      downloadSrc: `/api/parties/${partyId}/photos/${id}?download=1`,
+      width: p.width,
+      height: p.height,
+      uploaderName: userMap.get(p.uploaderId) || "Guest",
+      canDelete: isHost || p.uploaderId === currentUserId,
+      createdAt: p.createdAt.toISOString(),
+    };
+  });
+}
+
 export interface HostMemberView {
   id: string;
   userId: string;
