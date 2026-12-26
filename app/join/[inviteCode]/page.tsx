@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Calendar, Clock, Lock, CheckCircle2, XCircle } from "lucide-react";
 import { auth, signIn } from "@/auth";
 import { getInvitePreview, getMembershipForUser } from "@/lib/parties";
@@ -29,6 +30,7 @@ async function JoinContent({
 }: {
   params: Promise<{ inviteCode: string }>;
 }) {
+  await connection();
   const { inviteCode } = await params;
   const preview = await getInvitePreview(inviteCode);
 

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import {
   ArrowRight,
   Calendar,
@@ -62,6 +63,8 @@ function UpcomingPartyRow({ party }: { party: PartyListItem }) {
 }
 
 async function HomeContent() {
+  await connection();
+
   let session = null;
   let authError: string | null = null;
 
