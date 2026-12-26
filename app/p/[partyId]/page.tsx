@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -12,6 +13,12 @@ import { getTheme } from "@/lib/themes";
 import { ThemeSurface } from "@/components/theme-surface";
 import { FormattedDate } from "@/components/formatted-date";
 import { PartyRoomTabs } from "@/components/party-room-tabs";
+
+export const metadata: Metadata = {
+  title: "Party room",
+  description: "Guests, dish board, and photo gallery.",
+  robots: { index: false, follow: false },
+};
 
 async function PartyRoomContent({
   params,

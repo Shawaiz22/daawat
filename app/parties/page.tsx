@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -6,6 +7,12 @@ import { auth } from "@/auth";
 import { getUserParties, type PartyListItem } from "@/lib/parties";
 import { getTheme } from "@/lib/themes";
 import { FormattedDate } from "@/components/formatted-date";
+
+export const metadata: Metadata = {
+  title: "My parties",
+  description: "Parties you are hosting or attending on Daawat.",
+  robots: { index: false, follow: false },
+};
 
 function StatusBadge({ party }: { party: PartyListItem }) {
   if (party.role === "host") {

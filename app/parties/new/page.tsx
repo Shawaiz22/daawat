@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { NewPartyForm } from "@/components/new-party-form";
+
+export const metadata: Metadata = {
+  title: "Host a party",
+  description: "Create a private party with a custom theme and WhatsApp invite link.",
+  robots: { index: false, follow: false },
+};
 
 async function NewPartyGuard() {
   const session = await auth();

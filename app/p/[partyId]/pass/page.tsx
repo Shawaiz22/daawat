@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -9,6 +10,12 @@ import { getTheme } from "@/lib/themes";
 import { ThemeSurface } from "@/components/theme-surface";
 import { FormattedDate } from "@/components/formatted-date";
 import { ShareCardEditor } from "@/components/share-card-editor";
+
+export const metadata: Metadata = {
+  title: "Door pass & share card",
+  description: "Your QR entry pass and portrait share card.",
+  robots: { index: false, follow: false },
+};
 
 async function fetchAvatarAsDataUrl(url?: string | null): Promise<string | null> {
   if (!url) return null;

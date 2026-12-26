@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getHostConsoleData } from "@/lib/parties";
 import { HostConsole } from "@/components/host-console";
+
+export const metadata: Metadata = {
+  title: "Host console",
+  description: "Manage invite link, guest requests, and door check-in.",
+  robots: { index: false, follow: false },
+};
 
 async function HostConsoleGuard({
   params,
