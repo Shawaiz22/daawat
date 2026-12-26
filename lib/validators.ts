@@ -122,3 +122,21 @@ export const checkInSchema = z
   );
 
 export type CheckInInput = z.infer<typeof checkInSchema>;
+
+export const stickerSchema = z.object({
+  emoji: z.string().trim().min(1).max(8),
+  x: z.number().min(0).max(100),
+  y: z.number().min(0).max(100),
+});
+
+export const updateCardSchema = z.object({
+  cardTitle: z
+    .string()
+    .trim()
+    .max(40, "Title must be under 40 characters"),
+  stickers: z
+    .array(stickerSchema)
+    .max(5, "You can add up to 5 stickers"),
+});
+
+export type UpdateCardInput = z.infer<typeof updateCardSchema>;

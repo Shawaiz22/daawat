@@ -212,6 +212,8 @@ export interface AuthorizedPartyRoom {
     dishName: string;
     dishCategory: DishCategory;
     dishNote: string;
+    cardTitle: string;
+    stickers: Array<{ emoji: string; x: number; y: number }>;
   };
 }
 
@@ -261,6 +263,8 @@ export async function getAuthorizedPartyRoom(
       dishName: membership.dishName,
       dishCategory: membership.dishCategory,
       dishNote: membership.dishNote,
+      cardTitle: membership.cardTitle || "",
+      stickers: Array.isArray(membership.stickers) ? membership.stickers : [],
     },
   };
 }

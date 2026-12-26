@@ -2,12 +2,26 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import QRCode from "qrcode";
-import { Calendar, CheckCircle2, MapPin, Sparkles } from "lucide-react";
+import { Calendar, CheckCircle2, MapPin } from "lucide-react";
 import { auth } from "@/auth";
 import { getAuthorizedPartyRoom } from "@/lib/parties";
 import { getTheme } from "@/lib/themes";
 import { ThemeSurface } from "@/components/theme-surface";
 import { FormattedDate } from "@/components/formatted-date";
+import { ShareCardEditor } from "@/components/share-card-editor";
+
+async function fetchAvatarAsDataUrl(url?: string | null): Promise<string | null> {
+  if (!url) return null;
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
+    if (!res.ok) return null;
+    const contentType = res.headers.get("content-type") || "image/jpeg";
+    const buffer = Buffer.from(await res.arrayBuffer());
+    return `data:${contentType};base64,${buffer.toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
 
 async function PassContent({
   params,
@@ -45,11 +59,14 @@ async function PassContent({
   const theme = getTheme(party.themeId);
 
   // QR holds ONLY the passToken — no name or email.
-  const qrDataUrl = await QRCode.toDataURL(membership.passToken, {
-    width: 260,
-    margin: 2,
-    errorCorrectionLevel: "M",
-  });
+  const [qrDataUrl, avatarDataUrl] = await Promise.all([
+    QRCode.toDataURL(membership.passToken, {
+      width: 260,
+      margin: 2,
+      errorCorrectionLevel: "M",
+    }),
+    fetchAvatarAsDataUrl(session.user.image),
+  ]);
 
   return (
     <div className="mx-auto w-full max-w-md space-y-5">
@@ -130,16 +147,18 @@ async function PassContent({
         </div>
       </ThemeSurface>
 
-      <div className="rounded-3xl border border-emerald-900/10 bg-white p-5 text-center shadow-sm">
-        <Sparkles className="mx-auto h-6 w-6 text-amber-600" />
-        <p className="mt-2 text-sm font-semibold text-emerald-950">
-          Share card coming in Phase 5
-        </p>
-        <p className="mt-1 text-xs text-emerald-900/70">
-          You&apos;ll be able to customize and export your portrait Daawat card
-          here.
-        </p>
-      </div>
+      <ShareCardEditor
+        partyId={party.id}
+        partyName={party.name}
+        partyStartsAt={party.startsAt}
+        themeId={party.themeId}
+        patternId={party.patternId}
+        guestName={session.user.name || "Guest"}
+        dishName={membership.dishName}
+        initialPhotoDataUrl={avatarDataUrl}
+        initialCardTitle={membership.cardTitle}
+        initialStickers={membership.stickers}
+      />
     </div>
   );
 }
