@@ -9,43 +9,20 @@ import { ThemeSurface } from "@/components/theme-surface";
 import { FormattedDate } from "@/components/formatted-date";
 import { JoinRequestForm } from "@/components/join-request-form";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ inviteCode: string }>;
-}): Promise<Metadata> {
-  const { inviteCode } = await params;
-  const preview = await getInvitePreview(inviteCode).catch(() => null);
-
-  if (!preview) {
-    return {
-      title: "Invite not found",
-      description: "This Daawat invite link is invalid or has expired.",
-    };
-  }
-
-  const dateText = new Date(preview.party.startsAt).toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
-  const description = `Hosted by ${preview.host.name} · ${dateText}. Tap to request to join on Daawat.`;
-
-  return {
-    title: preview.party.name,
-    description,
-    openGraph: {
-      title: `${preview.party.name} — You're invited`,
-      description,
-      type: "website",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${preview.party.name} — You're invited`,
-      description,
-    },
-  };
-}
+export const metadata: Metadata = {
+  title: "You're invited",
+  description: "View this Daawat invitation and request to join.",
+  openGraph: {
+    title: "You're invited | Daawat",
+    description: "View this Daawat invitation and request to join.",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "You're invited | Daawat",
+    description: "View this Daawat invitation and request to join.",
+  },
+};
 
 async function JoinContent({
   params,
@@ -72,7 +49,12 @@ async function JoinContent({
     );
   }
 
-  const session = await auth();
+  let session = null;
+  try {
+    session = await auth();
+  } catch {
+    session = null;
+  }
   const theme = getTheme(preview.party.themeId);
   const membership = session?.user?.id
     ? await getMembershipForUser(preview.party.id, session.user.id)
