@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { auth, signIn, signOut } from "@/auth";
 
 async function AuthSection() {
@@ -56,9 +57,18 @@ async function AuthSection() {
         </div>
 
         <div className="mt-4 flex flex-col gap-2">
-          <div className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
-            Signed in with Google. Ready for Phase 2 (Parties).
-          </div>
+          <Link
+            href="/parties"
+            className="flex w-full items-center justify-center rounded-xl bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-amber-50 transition hover:bg-emerald-800"
+          >
+            My parties
+          </Link>
+          <Link
+            href="/parties/new"
+            className="flex w-full items-center justify-center rounded-xl border border-emerald-900/20 bg-emerald-50/70 px-4 py-2.5 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-100/70"
+          >
+            Host a party
+          </Link>
           <form
             action={async () => {
               "use server";
@@ -67,7 +77,7 @@ async function AuthSection() {
           >
             <button
               type="submit"
-              className="w-full cursor-pointer rounded-xl border border-emerald-900/20 px-4 py-2.5 text-sm font-medium text-emerald-950 transition hover:bg-emerald-950/5"
+              className="w-full cursor-pointer rounded-xl px-4 py-2 text-xs font-medium text-emerald-900/70 transition hover:bg-emerald-950/5 hover:text-emerald-950"
             >
               Sign out
             </button>

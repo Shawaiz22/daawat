@@ -1,0 +1,97 @@
+import { z } from "zod";
+import { PATTERN_IDS, THEME_IDS } from "./themes";
+
+export const DISH_CATEGORIES = [
+  "main",
+  "starter",
+  "sweet",
+  "drink",
+  "other",
+] as const;
+
+export type DishCategory = (typeof DISH_CATEGORIES)[number];
+
+export const DISH_CATEGORY_LABELS: Record<DishCategory, string> = {
+  main: "Main",
+  starter: "Starter",
+  sweet: "Sweet",
+  drink: "Drink",
+  other: "Other",
+};
+
+export const createPartySchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Party name must be at least 2 characters")
+    .max(80, "Party name must be under 80 characters"),
+  startsAt: z
+    .string()
+    .min(1, "Pick a date and time")
+    .refine((val) => !Number.isNaN(Date.parse(val)), "Invalid date and time"),
+  venue: z
+    .string()
+    .trim()
+    .min(3, "Venue must be at least 3 characters")
+    .max(200, "Venue must be under 200 characters"),
+  note: z
+    .string()
+    .trim()
+    .max(300, "Note must be under 300 characters"),
+  themeId: z.enum(THEME_IDS),
+  patternId: z.enum(PATTERN_IDS),
+});
+
+export type CreatePartyInput = z.infer<typeof createPartySchema>;
+
+export const updatePartySchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2, "Party name must be at least 2 characters")
+      .max(80, "Party name must be under 80 characters")
+      .optional(),
+    startsAt: z
+      .string()
+      .refine((val) => !Number.isNaN(Date.parse(val)), "Invalid date and time")
+      .optional(),
+    venue: z
+      .string()
+      .trim()
+      .min(3, "Venue must be at least 3 characters")
+      .max(200, "Venue must be under 200 characters")
+      .optional(),
+    note: z.string().trim().max(300, "Note must be under 300 characters").optional(),
+    themeId: z.enum(THEME_IDS).optional(),
+    patternId: z.enum(PATTERN_IDS).optional(),
+    joiningOpen: z.boolean().optional(),
+    regenerateInvite: z.boolean().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, "No changes provided");
+
+export type UpdatePartyInput = z.infer<typeof updatePartySchema>;
+
+export const joinRequestSchema = z.object({
+  consent: z.literal(true, {
+    message: "Please agree to share your details with this party",
+  }),
+  dishName: z
+    .string()
+    .trim()
+    .min(2, "Dish name must be at least 2 characters")
+    .max(80, "Dish name must be under 80 characters"),
+  dishCategory: z.enum(DISH_CATEGORIES),
+  dishNote: z
+    .string()
+    .trim()
+    .max(200, "Dish note must be under 200 characters"),
+});
+
+export type JoinRequestInput = z.infer<typeof joinRequestSchema>;
+
+export const memberActionSchema = z.object({
+  status: z.enum(["approved", "rejected", "removed"]),
+});
+
+export type MemberActionInput = z.infer<typeof memberActionSchema>;

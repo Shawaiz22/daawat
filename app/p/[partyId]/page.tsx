@@ -1,0 +1,133 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Calendar, MapPin, Settings } from "lucide-react";
+import { auth } from "@/auth";
+import { getAuthorizedPartyRoom } from "@/lib/parties";
+import { getTheme } from "@/lib/themes";
+import { ThemeSurface } from "@/components/theme-surface";
+import { FormattedDate } from "@/components/formatted-date";
+
+async function PartyRoomContent({
+  params,
+}: {
+  params: Promise<{ partyId: string }>;
+}) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    redirect("/");
+  }
+
+  const { partyId } = await params;
+  const data = await getAuthorizedPartyRoom(partyId, session.user.id);
+
+  if (!data) {
+    return (
+      <div className="mx-auto w-full max-w-sm rounded-3xl border border-emerald-900/10 bg-white p-6 text-center shadow-sm">
+        <h1 className="text-xl font-bold text-emerald-950">
+          Access restricted
+        </h1>
+        <p className="mt-2 text-sm text-emerald-900/75">
+          Only approved guests and the host can open this party room.
+        </p>
+        <Link
+          href="/parties"
+          className="mt-5 inline-block rounded-xl bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-amber-50"
+        >
+          Back to my parties
+        </Link>
+      </div>
+    );
+  }
+
+  const { party, membership } = data;
+  const theme = getTheme(party.themeId);
+
+  return (
+    <div className="mx-auto w-full max-w-md space-y-5">
+      <div className="flex items-center justify-between">
+        <Link
+          href="/parties"
+          className="text-xs font-medium text-emerald-900/75 hover:text-emerald-950"
+        >
+          ← My parties
+        </Link>
+        {membership.role === "host" ? (
+          <Link
+            href={`/p/${party.id}/host`}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-900/20 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-950 shadow-sm hover:bg-emerald-950/5"
+          >
+            <Settings className="h-3.5 w-3.5" />
+            Host console
+          </Link>
+        ) : null}
+      </div>
+
+      <ThemeSurface
+        themeId={party.themeId}
+        patternId={party.patternId}
+        className="rounded-3xl p-6 shadow-md"
+      >
+        <span
+          className="inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold"
+          style={{ backgroundColor: theme.accent, color: theme.accentFg }}
+        >
+          {membership.role === "host" ? "Hosting" : "Approved guest"}
+        </span>
+
+        <h1 className="mt-3 text-2xl font-bold leading-snug">{party.name}</h1>
+
+        <div className="mt-3 space-y-1.5 text-sm" style={{ color: theme.mutedFg }}>
+          <p className="flex items-center gap-2">
+            <Calendar className="h-4 w-4 shrink-0" />
+            <FormattedDate iso={party.startsAt} />
+          </p>
+          <p className="flex items-center gap-2">
+            <MapPin className="h-4 w-4 shrink-0" />
+            <span>{party.venue}</span>
+          </p>
+        </div>
+
+        {party.note ? (
+          <p
+            className="mt-4 rounded-2xl px-3.5 py-2.5 text-sm"
+            style={{ backgroundColor: theme.surface, color: theme.surfaceFg }}
+          >
+            {party.note}
+          </p>
+        ) : null}
+      </ThemeSurface>
+
+      <div className="rounded-3xl border border-emerald-900/10 bg-white p-5 text-center shadow-sm">
+        <p className="text-sm font-medium text-emerald-950">
+          Party room is ready
+        </p>
+        <p className="mt-1 text-xs text-emerald-900/70">
+          Guests, Dish board, QR pass, Share card, and Gallery will appear here
+          in Phases 3–6.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export default function PartyRoomPage({
+  params,
+}: {
+  params: Promise<{ partyId: string }>;
+}) {
+  return (
+    <div className="min-h-full flex-1 bg-[#fbf7ef] px-4 py-6 text-emerald-950">
+      <Suspense
+        fallback={
+          <div className="mx-auto w-full max-w-md space-y-4">
+            <div className="h-48 animate-pulse rounded-3xl bg-emerald-900/10" />
+            <div className="h-28 animate-pulse rounded-3xl bg-emerald-900/10" />
+          </div>
+        }
+      >
+        <PartyRoomContent params={params} />
+      </Suspense>
+    </div>
+  );
+}
