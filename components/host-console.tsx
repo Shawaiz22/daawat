@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import {
   Check,
+  CheckCircle2,
   Copy,
   RefreshCw,
   Share2,
@@ -12,6 +13,7 @@ import {
   UserX,
 } from "lucide-react";
 import type { AuthorizedPartyRoom, HostMemberView } from "@/lib/parties";
+import { QrScanner } from "@/components/qr-scanner";
 import {
   PATTERNS,
   PATTERN_IDS,
@@ -142,6 +144,27 @@ export function HostConsole({
     );
   }
 
+  async function handleManualCheckIn(memberId: string) {
+    setError(null);
+    setBusyId(`checkin-${memberId}`);
+    const res = await fetch(`/api/parties/${initialParty.id}/checkin`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ memberId }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setBusyId(null);
+    if (!res.ok) {
+      setError(data.error || "Could not check in guest");
+      return;
+    }
+    setMembers((prev) =>
+      prev.map((m) =>
+        m.id === memberId ? { ...m, checkedInAt: data.checkedInAt } : m
+      )
+    );
+  }
+
   async function handleSaveSettings(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -186,6 +209,18 @@ export function HostConsole({
           {error}
         </div>
       ) : null}
+
+      {/* Door Check-In Scanner */}
+      <section className="rounded-3xl border border-emerald-900/10 bg-white p-5 shadow-sm">
+        <QrScanner
+          partyId={initialParty.id}
+          onCheckedIn={(memberId, checkedInAt) => {
+            setMembers((prev) =>
+              prev.map((m) => (m.id === memberId ? { ...m, checkedInAt } : m))
+            );
+          }}
+        />
+      </section>
 
       {/* Invite & WhatsApp Share */}
       <section className="rounded-3xl border border-emerald-900/10 bg-white p-5 shadow-sm">
@@ -363,15 +398,32 @@ export function HostConsole({
                     </p>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  disabled={busyId === m.id}
-                  onClick={() => handleMemberStatus(m.id, "removed")}
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-emerald-900/15 px-2.5 py-1.5 text-xs font-medium text-emerald-900/80 hover:bg-rose-50 hover:text-rose-800 disabled:opacity-50"
-                >
-                  <UserMinus className="h-3.5 w-3.5" />
-                  Remove
-                </button>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {m.checkedInAt ? (
+                    <span className="inline-flex items-center gap-1 rounded-xl bg-emerald-100 px-2.5 py-1.5 text-xs font-semibold text-emerald-900">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      In
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={busyId === `checkin-${m.id}`}
+                      onClick={() => handleManualCheckIn(m.id)}
+                      className="cursor-pointer rounded-xl bg-emerald-900 px-2.5 py-1.5 text-xs font-semibold text-amber-50 hover:bg-emerald-800 disabled:opacity-50"
+                    >
+                      Check in
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={busyId === m.id}
+                    onClick={() => handleMemberStatus(m.id, "removed")}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-emerald-900/15 px-2.5 py-1.5 text-xs font-medium text-emerald-900/80 hover:bg-rose-50 hover:text-rose-800 disabled:opacity-50"
+                  >
+                    <UserMinus className="h-3.5 w-3.5" />
+                    Remove
+                  </button>
+                </div>
               </div>
             ))}
           </div>

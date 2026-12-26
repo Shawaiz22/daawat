@@ -110,3 +110,15 @@ export const updateDishSchema = z.object({
 });
 
 export type UpdateDishInput = z.infer<typeof updateDishSchema>;
+
+export const checkInSchema = z
+  .object({
+    passToken: z.string().trim().min(1).max(128).optional(),
+    memberId: z.string().trim().min(1).max(64).optional(),
+  })
+  .refine(
+    (data) => Boolean(data.passToken || data.memberId),
+    "Provide a passToken or memberId"
+  );
+
+export type CheckInInput = z.infer<typeof checkInSchema>;

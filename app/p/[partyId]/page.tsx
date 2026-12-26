@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Calendar, MapPin, Settings } from "lucide-react";
+import { Calendar, MapPin, QrCode, Settings } from "lucide-react";
 import { auth } from "@/auth";
 import { getAuthorizedPartyRoom, getPartyRoomMembers } from "@/lib/parties";
 import { getTheme } from "@/lib/themes";
@@ -54,15 +54,24 @@ async function PartyRoomContent({
         >
           ← My parties
         </Link>
-        {membership.role === "host" ? (
+        <div className="flex items-center gap-2">
           <Link
-            href={`/p/${party.id}/host`}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-900/20 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-950 shadow-sm hover:bg-emerald-950/5"
+            href={`/p/${party.id}/pass`}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-900 px-3 py-1.5 text-xs font-semibold text-amber-50 shadow-sm hover:bg-emerald-800"
           >
-            <Settings className="h-3.5 w-3.5" />
-            Host console
+            <QrCode className="h-3.5 w-3.5" />
+            My QR pass
           </Link>
-        ) : null}
+          {membership.role === "host" ? (
+            <Link
+              href={`/p/${party.id}/host`}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-900/20 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-950 shadow-sm hover:bg-emerald-950/5"
+            >
+              <Settings className="h-3.5 w-3.5" />
+              Host console
+            </Link>
+          ) : null}
+        </div>
       </div>
 
       <ThemeSurface

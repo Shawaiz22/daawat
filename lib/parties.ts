@@ -207,6 +207,8 @@ export interface AuthorizedPartyRoom {
     id: string;
     role: MemberRole;
     status: MemberStatus;
+    passToken: string;
+    checkedInAt: string | null;
     dishName: string;
     dishCategory: DishCategory;
     dishNote: string;
@@ -252,6 +254,10 @@ export async function getAuthorizedPartyRoom(
       id: membership._id.toString(),
       role: membership.role,
       status: membership.status,
+      passToken: membership.passToken,
+      checkedInAt: membership.checkedInAt
+        ? membership.checkedInAt.toISOString()
+        : null,
       dishName: membership.dishName,
       dishCategory: membership.dishCategory,
       dishNote: membership.dishNote,
