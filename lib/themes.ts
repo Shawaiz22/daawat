@@ -10,6 +10,8 @@ export interface PartyTheme {
   mood: string;
   /** Primary hero/background color */
   bg: string;
+  /** Subtle radial glow overlay for depth */
+  glow: string;
   /** Text color on top of `bg` */
   fg: string;
   /** Muted text color on top of `bg` */
@@ -34,6 +36,7 @@ export const THEMES: Record<ThemeId, PartyTheme> = {
     name: "Mehfil",
     mood: "Deep green, gold & cream",
     bg: "#0f3d2e",
+    glow: "radial-gradient(circle at 85% 15%, rgba(212, 166, 74, 0.28), transparent 55%)",
     fg: "#fbf6eb",
     mutedFg: "#d9e3dc",
     accent: "#d4a64a",
@@ -41,13 +44,14 @@ export const THEMES: Record<ThemeId, PartyTheme> = {
     surface: "#fbf6eb",
     surfaceFg: "#10261d",
     border: "rgba(212, 166, 74, 0.35)",
-    patternColor: "rgba(212, 166, 74, 0.14)",
+    patternColor: "rgba(212, 166, 74, 0.16)",
   },
   "winter-bonfire": {
     id: "winter-bonfire",
     name: "Winter Bonfire",
     mood: "Navy, orange & warm white",
     bg: "#132238",
+    glow: "radial-gradient(circle at 85% 15%, rgba(234, 106, 43, 0.30), transparent 55%)",
     fg: "#faf6f0",
     mutedFg: "#cfd8e3",
     accent: "#ea6a2b",
@@ -55,13 +59,14 @@ export const THEMES: Record<ThemeId, PartyTheme> = {
     surface: "#faf6f0",
     surfaceFg: "#132238",
     border: "rgba(234, 106, 43, 0.35)",
-    patternColor: "rgba(234, 106, 43, 0.14)",
+    patternColor: "rgba(234, 106, 43, 0.16)",
   },
   "retro-poster": {
     id: "retro-poster",
     name: "Retro Poster",
     mood: "Mustard, red & off-white",
     bg: "#d99b26",
+    glow: "radial-gradient(circle at 85% 15%, rgba(250, 245, 232, 0.32), transparent 55%)",
     fg: "#231b15",
     mutedFg: "#4a3828",
     accent: "#b8332a",
@@ -69,7 +74,7 @@ export const THEMES: Record<ThemeId, PartyTheme> = {
     surface: "#faf5e8",
     surfaceFg: "#231b15",
     border: "rgba(184, 51, 42, 0.35)",
-    patternColor: "rgba(184, 51, 42, 0.12)",
+    patternColor: "rgba(184, 51, 42, 0.13)",
   },
 };
 

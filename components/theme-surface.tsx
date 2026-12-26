@@ -16,6 +16,7 @@ export function ThemeSurface({
 }: ThemeSurfaceProps) {
   const theme = getTheme(themeId);
   const patternBg = getPatternBackground(patternId, theme.patternColor);
+  const layers = [patternBg, theme.glow].filter(Boolean).join(", ");
 
   return (
     <div
@@ -23,8 +24,8 @@ export function ThemeSurface({
       style={{
         backgroundColor: theme.bg,
         color: theme.fg,
-        backgroundImage: patternBg,
-        backgroundRepeat: "repeat",
+        backgroundImage: layers || undefined,
+        backgroundRepeat: patternBg ? "repeat, no-repeat" : "no-repeat",
       }}
     >
       {children}

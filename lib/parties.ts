@@ -63,6 +63,7 @@ export interface PartyListItem {
 export async function getUserParties(userId: string): Promise<{
   hosting: PartyListItem[];
   attending: PartyListItem[];
+  upcoming: PartyListItem[];
 }> {
   await ensureIndexes();
   const db = await getDb();
@@ -74,7 +75,7 @@ export async function getUserParties(userId: string): Promise<{
     .toArray();
 
   if (memberships.length === 0) {
-    return { hosting: [], attending: [] };
+    return { hosting: [], attending: [], upcoming: [] };
   }
 
   const partyIds = memberships
@@ -117,7 +118,17 @@ export async function getUserParties(userId: string): Promise<{
     }
   }
 
-  return { hosting, attending };
+  const cutoff = Date.now() - 6 * 60 * 60 * 1000;
+  const upcoming = [...hosting, ...attending]
+    .filter(
+      (p) =>
+        p.status !== "rejected" &&
+        p.status !== "removed" &&
+        Date.parse(p.startsAt) >= cutoff
+    )
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+
+  return { hosting, attending, upcoming };
 }
 
 export interface InvitePreview {

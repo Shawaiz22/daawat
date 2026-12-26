@@ -339,6 +339,23 @@ export function PartyRoomTabs({
             </div>
           ) : null}
 
+          {/* Quick category count strip */}
+          <div className="grid grid-cols-5 gap-1.5">
+            {DISH_CATEGORIES.map((cat) => (
+              <div
+                key={`count-${cat}`}
+                className="rounded-2xl border border-emerald-900/10 bg-white px-1.5 py-2 text-center shadow-2xs"
+              >
+                <div className="text-sm font-extrabold text-emerald-950 tabular-nums">
+                  {groupedDishes[cat].length}
+                </div>
+                <div className="truncate text-[10px] font-medium text-emerald-900/65">
+                  {DISH_CATEGORY_LABELS[cat]}
+                </div>
+              </div>
+            ))}
+          </div>
+
           {/* Category summary & grouped dishes */}
           <section className="space-y-3">
             {DISH_CATEGORIES.map((cat) => {
