@@ -95,3 +95,18 @@ export const memberActionSchema = z.object({
 });
 
 export type MemberActionInput = z.infer<typeof memberActionSchema>;
+
+export const updateDishSchema = z.object({
+  dishName: z
+    .string()
+    .trim()
+    .min(2, "Dish name must be at least 2 characters")
+    .max(80, "Dish name must be under 80 characters"),
+  dishCategory: z.enum(DISH_CATEGORIES),
+  dishNote: z
+    .string()
+    .trim()
+    .max(200, "Dish note must be under 200 characters"),
+});
+
+export type UpdateDishInput = z.infer<typeof updateDishSchema>;

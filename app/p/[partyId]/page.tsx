@@ -3,10 +3,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Calendar, MapPin, Settings } from "lucide-react";
 import { auth } from "@/auth";
-import { getAuthorizedPartyRoom } from "@/lib/parties";
+import { getAuthorizedPartyRoom, getPartyRoomMembers } from "@/lib/parties";
 import { getTheme } from "@/lib/themes";
 import { ThemeSurface } from "@/components/theme-surface";
 import { FormattedDate } from "@/components/formatted-date";
+import { PartyRoomTabs } from "@/components/party-room-tabs";
 
 async function PartyRoomContent({
   params,
@@ -41,6 +42,7 @@ async function PartyRoomContent({
   }
 
   const { party, membership } = data;
+  const members = await getPartyRoomMembers(party.id, session.user.id);
   const theme = getTheme(party.themeId);
 
   return (
@@ -98,15 +100,16 @@ async function PartyRoomContent({
         ) : null}
       </ThemeSurface>
 
-      <div className="rounded-3xl border border-emerald-900/10 bg-white p-5 text-center shadow-sm">
-        <p className="text-sm font-medium text-emerald-950">
-          Party room is ready
-        </p>
-        <p className="mt-1 text-xs text-emerald-900/70">
-          Guests, Dish board, QR pass, Share card, and Gallery will appear here
-          in Phases 3–6.
-        </p>
-      </div>
+      <PartyRoomTabs
+        partyId={party.id}
+        themeId={party.themeId}
+        initialMembers={members}
+        myInitialDish={{
+          dishName: membership.dishName,
+          dishCategory: membership.dishCategory,
+          dishNote: membership.dishNote,
+        }}
+      />
     </div>
   );
 }

@@ -259,6 +259,72 @@ export async function getAuthorizedPartyRoom(
   };
 }
 
+export interface PartyRoomMemberView {
+  id: string;
+  name: string;
+  image: string | null;
+  role: MemberRole;
+  dishName: string;
+  dishCategory: DishCategory;
+  dishNote: string;
+  checkedInAt: string | null;
+  isMe: boolean;
+}
+
+/**
+ * Returns approved members + host for the party room.
+ * Never returns emails or passTokens.
+ */
+export async function getPartyRoomMembers(
+  partyId: string,
+  currentUserId: string
+): Promise<PartyRoomMemberView[]> {
+  if (!ObjectId.isValid(partyId)) return [];
+
+  const db = await getDb();
+  const memberships = await db
+    .collection<MembershipDoc>("memberships")
+    .find({
+      partyId,
+      $or: [{ role: "host" }, { status: "approved" }],
+    })
+    .sort({ role: -1, createdAt: 1 })
+    .toArray();
+
+  const userIds = memberships
+    .map((m) => m.userId)
+    .filter((id) => ObjectId.isValid(id))
+    .map((id) => new ObjectId(id));
+
+  const users =
+    userIds.length > 0
+      ? await db
+          .collection<{ _id: ObjectId; name?: string; image?: string }>("users")
+          .find(
+            { _id: { $in: userIds } },
+            { projection: { name: 1, image: 1 } }
+          )
+          .toArray()
+      : [];
+
+  const userMap = new Map(users.map((u) => [u._id.toString(), u]));
+
+  return memberships.map((m) => {
+    const user = userMap.get(m.userId);
+    return {
+      id: m._id.toString(),
+      name: user?.name || (m.role === "host" ? "Host" : "Guest"),
+      image: user?.image || null,
+      role: m.role,
+      dishName: m.dishName,
+      dishCategory: m.dishCategory,
+      dishNote: m.dishNote,
+      checkedInAt: m.checkedInAt ? m.checkedInAt.toISOString() : null,
+      isMe: m.userId === currentUserId,
+    };
+  });
+}
+
 export interface HostMemberView {
   id: string;
   userId: string;
