@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Calendar, MapPin, QrCode, Settings } from "lucide-react";
+import {
+  AlertTriangle,
+  Calendar,
+  MapPin,
+  QrCode,
+  Settings,
+} from "lucide-react";
 import { auth } from "@/auth";
 import {
   getAuthorizedPartyRoom,
@@ -124,6 +130,18 @@ async function PartyRoomContent({
           </p>
         ) : null}
       </ThemeSurface>
+
+      {party.calledOffAt ? (
+        <div className="flex items-start gap-2.5 rounded-3xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-950 shadow-sm">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-700" />
+          <div>
+            <p className="font-bold">This party has been called off</p>
+            <p className="mt-0.5 text-xs text-rose-900/80">
+              The host called off this gathering before it started.
+            </p>
+          </div>
+        </div>
+      ) : null}
 
       <PartyRoomTabs
         partyId={party.id}

@@ -18,6 +18,7 @@ export interface PartyDoc {
   patternId: PatternId;
   inviteCode: string;
   joiningOpen: boolean;
+  calledOffAt?: Date | null;
   createdAt: Date;
 }
 
@@ -52,6 +53,7 @@ export interface PartyListItem {
   status: MemberStatus;
   inviteCode: string;
   joiningOpen: boolean;
+  calledOffAt: string | null;
   /** Only populated for host or approved guest */
   venue: string | null;
 }
@@ -108,6 +110,7 @@ export async function getUserParties(userId: string): Promise<{
       status: m.status,
       inviteCode: party.inviteCode,
       joiningOpen: party.joiningOpen,
+      calledOffAt: party.calledOffAt ? party.calledOffAt.toISOString() : null,
       venue: canSeeVenue ? party.venue : null,
     };
 
@@ -124,6 +127,7 @@ export async function getUserParties(userId: string): Promise<{
       (p) =>
         p.status !== "rejected" &&
         p.status !== "removed" &&
+        !p.calledOffAt &&
         Date.parse(p.startsAt) >= cutoff
     )
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
@@ -140,6 +144,7 @@ export interface InvitePreview {
     themeId: ThemeId;
     patternId: PatternId;
     joiningOpen: boolean;
+    calledOffAt: string | null;
   };
   host: {
     name: string;
@@ -185,6 +190,7 @@ export async function getInvitePreview(
       themeId: party.themeId,
       patternId: party.patternId,
       joiningOpen: party.joiningOpen,
+      calledOffAt: party.calledOffAt ? party.calledOffAt.toISOString() : null,
     },
     host: {
       name: hostName,
@@ -213,6 +219,7 @@ export interface AuthorizedPartyRoom {
     patternId: PatternId;
     inviteCode: string;
     joiningOpen: boolean;
+    calledOffAt: string | null;
   };
   membership: {
     id: string;
@@ -262,6 +269,7 @@ export async function getAuthorizedPartyRoom(
       patternId: party.patternId,
       inviteCode: party.inviteCode,
       joiningOpen: party.joiningOpen,
+      calledOffAt: party.calledOffAt ? party.calledOffAt.toISOString() : null,
     },
     membership: {
       id: membership._id.toString(),
@@ -508,6 +516,7 @@ export async function getHostConsoleData(
       patternId: party.patternId,
       inviteCode: party.inviteCode,
       joiningOpen: party.joiningOpen,
+      calledOffAt: party.calledOffAt ? party.calledOffAt.toISOString() : null,
     },
     members,
   };

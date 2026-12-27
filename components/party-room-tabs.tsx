@@ -167,26 +167,28 @@ export function PartyRoomTabs({
   );
 
   const arrivalMap = computeArrivalMap(initialMembers, partyStartsAt);
-  const arrivedMembers = initialMembers
+  const guestMembers = initialMembers.filter((m) => m.role !== "host");
+  const hostMembers = initialMembers.filter((m) => m.role === "host");
+  const arrivedMembers = guestMembers
     .filter((m) => Boolean(m.checkedInAt))
     .sort(
       (a, b) =>
         Date.parse(a.checkedInAt as string) -
         Date.parse(b.checkedInAt as string)
     );
-  const waitingMembers = initialMembers.filter((m) => !m.checkedInAt);
+  const waitingMembers = guestMembers.filter((m) => !m.checkedInAt);
   const visibleMembers =
     guestFilter === "arrived"
       ? arrivedMembers
       : guestFilter === "waiting"
       ? waitingMembers
-      : [...arrivedMembers, ...waitingMembers];
+      : [...hostMembers, ...arrivedMembers, ...waitingMembers];
 
   const me = initialMembers.find((m) => m.isMe);
   const myArrival = me ? arrivalMap.get(me.id) : null;
   const arrivalPct =
-    initialMembers.length > 0
-      ? Math.round((arrivedMembers.length / initialMembers.length) * 100)
+    guestMembers.length > 0
+      ? Math.round((arrivedMembers.length / guestMembers.length) * 100)
       : 0;
 
   async function applyBadgeToCard(badge: ArrivalBadge) {
@@ -261,7 +263,7 @@ export function PartyRoomTabs({
                 </p>
               </div>
               <span className="text-xs font-semibold text-emerald-900/75 tabular-nums">
-                {arrivedMembers.length} of {initialMembers.length} arrived
+                {arrivedMembers.length} of {guestMembers.length} guests arrived
               </span>
             </div>
 
@@ -397,7 +399,11 @@ export function PartyRoomTabs({
                                 : "No dish added yet"}
                             </p>
 
-                            {member.checkedInAt ? (
+                            {member.role === "host" ? (
+                              <p className="mt-0.5 text-[11px] font-medium text-amber-800">
+                                Hosting · no check-in needed
+                              </p>
+                            ) : member.checkedInAt ? (
                               <p className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-emerald-800">
                                 <CheckCircle2 className="h-3 w-3 shrink-0" />
                                 <LocalTime iso={member.checkedInAt} />

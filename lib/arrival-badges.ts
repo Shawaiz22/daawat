@@ -29,15 +29,14 @@ export function computeArrivalMap<
   T extends { id: string; role: string; checkedInAt: string | null },
 >(members: T[], partyStartsAtIso: string): Map<string, ArrivalInfo> {
   const startMs = Date.parse(partyStartsAtIso);
-  const arrived = members
-    .filter((m) => Boolean(m.checkedInAt))
+  const arrivedGuests = members
+    .filter((m) => m.role !== "host" && Boolean(m.checkedInAt))
     .sort(
       (a, b) =>
         Date.parse(a.checkedInAt as string) -
         Date.parse(b.checkedInAt as string)
     );
 
-  const arrivedGuests = arrived.filter((m) => m.role !== "host");
   const firstGuestId = arrivedGuests[0]?.id ?? null;
   const lastGuestId =
     arrivedGuests.length >= 3
@@ -47,7 +46,7 @@ export function computeArrivalMap<
   const map = new Map<string, ArrivalInfo>();
 
   for (const m of members) {
-    if (!m.checkedInAt) {
+    if (m.role === "host" || !m.checkedInAt) {
       map.set(m.id, {
         order: null,
         timeLabel: null,
@@ -58,7 +57,7 @@ export function computeArrivalMap<
     }
 
     const checkMs = Date.parse(m.checkedInAt);
-    const order = arrived.findIndex((x) => x.id === m.id) + 1;
+    const order = arrivedGuests.findIndex((x) => x.id === m.id) + 1;
     const diffMinutes = Number.isNaN(startMs) ? 0 : (checkMs - startMs) / 60000;
     const deltaLabel = Number.isNaN(startMs) ? null : formatDelta(diffMinutes);
 

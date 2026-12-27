@@ -63,10 +63,33 @@ export async function PATCH(
   if (parsed.data.regenerateInvite) {
     updates.inviteCode = generateRandomToken(16);
   }
+  if (parsed.data.callOff) {
+    if (party.calledOffAt) {
+      return NextResponse.json(
+        { error: "Party is already called off" },
+        { status: 400 }
+      );
+    }
+    if (party.startsAt.getTime() <= Date.now()) {
+      return NextResponse.json(
+        { error: "Cannot call off a party after it has already started" },
+        { status: 400 }
+      );
+    }
+    updates.calledOffAt = new Date();
+    updates.joiningOpen = false;
+  }
 
   await db
     .collection("parties")
     .updateOne({ _id: new ObjectId(partyId) }, { $set: updates });
+
+  const calledOffAtValue =
+    updates.calledOffAt instanceof Date
+      ? updates.calledOffAt.toISOString()
+      : party.calledOffAt
+      ? party.calledOffAt.toISOString()
+      : null;
 
   return NextResponse.json({
     ok: true,
@@ -78,5 +101,6 @@ export async function PATCH(
       typeof updates.joiningOpen === "boolean"
         ? updates.joiningOpen
         : party.joiningOpen,
+    calledOffAt: calledOffAtValue,
   });
 }

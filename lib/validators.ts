@@ -67,6 +67,7 @@ export const updatePartySchema = z
     patternId: z.enum(PATTERN_IDS).optional(),
     joiningOpen: z.boolean().optional(),
     regenerateInvite: z.boolean().optional(),
+    callOff: z.literal(true).optional(),
   })
   .refine((data) => Object.keys(data).length > 0, "No changes provided");
 
@@ -122,6 +123,12 @@ export const checkInSchema = z
   );
 
 export type CheckInInput = z.infer<typeof checkInSchema>;
+
+export const checkOutSchema = z.object({
+  memberId: z.string().trim().min(1, "Provide a memberId").max(64),
+});
+
+export type CheckOutInput = z.infer<typeof checkOutSchema>;
 
 export const stickerSchema = z.object({
   emoji: z.string().trim().min(1).max(8),

@@ -45,6 +45,13 @@ export async function POST(
     return NextResponse.json({ error: "Invite link not found" }, { status: 404 });
   }
 
+  if (party.calledOffAt) {
+    return NextResponse.json(
+      { error: "This party has been called off" },
+      { status: 403 }
+    );
+  }
+
   if (!party.joiningOpen) {
     return NextResponse.json(
       { error: "Joining is closed for this party" },

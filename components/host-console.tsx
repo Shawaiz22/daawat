@@ -3,9 +3,11 @@
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import {
+  AlertTriangle,
   Check,
   CheckCircle2,
   Copy,
+  LogOut,
   RefreshCw,
   Share2,
   UserCheck,
@@ -46,6 +48,8 @@ export function HostConsole({
   const router = useRouter();
   const [inviteCode, setInviteCode] = useState(initialParty.inviteCode);
   const [joiningOpen, setJoiningOpen] = useState(initialParty.joiningOpen);
+  const [calledOffAt, setCalledOffAt] = useState(initialParty.calledOffAt);
+  const [confirmCallOff, setConfirmCallOff] = useState(false);
   const [members, setMembers] = useState(initialMembers);
   const [copied, setCopied] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -72,7 +76,9 @@ export function HostConsole({
   const invitePath = `/join/${inviteCode}`;
   const inviteUrl = origin ? `${origin}${invitePath}` : invitePath;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
-    `You're invited to ${name}! Request to join here: ${inviteUrl}`
+    calledOffAt
+      ? `Update: ${name} has been called off. Details: ${inviteUrl}`
+      : `You're invited to ${name}! Request to join here: ${inviteUrl}`
   )}`;
 
   async function handleCopy() {
@@ -166,6 +172,45 @@ export function HostConsole({
     );
   }
 
+  async function handleManualCheckOut(memberId: string) {
+    setError(null);
+    setBusyId(`checkout-${memberId}`);
+    const res = await fetch(`/api/parties/${initialParty.id}/checkin`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ memberId }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setBusyId(null);
+    if (!res.ok) {
+      setError(data.error || "Could not check out guest");
+      return;
+    }
+    setMembers((prev) =>
+      prev.map((m) => (m.id === memberId ? { ...m, checkedInAt: null } : m))
+    );
+  }
+
+  async function handleCallOffParty() {
+    setError(null);
+    setBusyId("calloff");
+    const res = await fetch(`/api/parties/${initialParty.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ callOff: true }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setBusyId(null);
+    if (!res.ok) {
+      setError(data.error || "Could not call off party");
+      return;
+    }
+    setCalledOffAt(data.calledOffAt);
+    setJoiningOpen(false);
+    setConfirmCallOff(false);
+    router.refresh();
+  }
+
   async function handleSaveSettings(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -205,8 +250,28 @@ export function HostConsole({
   const arrivalMap = computeArrivalMap(members, initialParty.startsAt);
   const checkedInCount = approved.filter((m) => Boolean(m.checkedInAt)).length;
 
+  const isBeforeStart = useSyncExternalStore(
+    emptySubscribe,
+    () => Date.parse(initialParty.startsAt) > Date.now(),
+    () => false
+  );
+
   return (
     <div className="space-y-6">
+      {calledOffAt ? (
+        <div className="flex items-start gap-2.5 rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3.5 text-xs text-rose-900">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />
+          <div>
+            <p className="font-bold">This party has been called off</p>
+            <p className="mt-0.5">
+              All participants and anyone opening the invite link will see that
+              it is called off. Use &ldquo;Share update on WhatsApp&rdquo; below
+              to notify everyone.
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       {error ? (
         <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
           {error}
@@ -247,7 +312,7 @@ export function HostConsole({
             className="flex items-center justify-center gap-1.5 rounded-xl bg-[#1f7a4c] px-3 py-2.5 text-xs font-semibold text-white transition hover:opacity-95"
           >
             <Share2 className="h-3.5 w-3.5" />
-            Share on WhatsApp
+            {calledOffAt ? "Share update on WhatsApp" : "Share on WhatsApp"}
           </a>
           <button
             type="button"
@@ -408,16 +473,27 @@ export function HostConsole({
                     </p>
                   </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-1.5">
+                <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
                   {m.checkedInAt ? (
-                    <span className="inline-flex items-center gap-1 rounded-xl bg-emerald-100 px-2.5 py-1.5 text-xs font-semibold text-emerald-900">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      {arrivalMap.get(m.id)?.badge?.emoji || "In"}{" "}
-                      {new Date(m.checkedInAt).toLocaleTimeString([], {
-                        hour: "numeric",
-                        minute: "2-digit",
-                      })}
-                    </span>
+                    <>
+                      <span className="inline-flex items-center gap-1 rounded-xl bg-emerald-100 px-2.5 py-1.5 text-xs font-semibold text-emerald-900">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        {arrivalMap.get(m.id)?.badge?.emoji || "In"}{" "}
+                        {new Date(m.checkedInAt).toLocaleTimeString([], {
+                          hour: "numeric",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={busyId === `checkout-${m.id}`}
+                        onClick={() => handleManualCheckOut(m.id)}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-50"
+                      >
+                        <LogOut className="h-3 w-3" />
+                        Check out
+                      </button>
+                    </>
                   ) : (
                     <button
                       type="button"
@@ -572,6 +648,47 @@ export function HostConsole({
           </button>
         </form>
       </section>
+
+      {/* Call off party (only before start time) */}
+      {!calledOffAt && isBeforeStart ? (
+        <section className="rounded-3xl border border-rose-200 bg-rose-50/70 p-5 shadow-sm">
+          <h2 className="text-base font-semibold text-rose-950">
+            Call off party
+          </h2>
+          <p className="mt-1 text-xs text-rose-900/80">
+            If plans change before the party starts, call it off. All accepted
+            and pending guests and anyone with the invite link will see that
+            it&apos;s called off.
+          </p>
+          {confirmCallOff ? (
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                disabled={busyId === "calloff"}
+                onClick={handleCallOffParty}
+                className="flex-1 cursor-pointer rounded-xl bg-rose-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+              >
+                {busyId === "calloff" ? "Calling off..." : "Confirm call off"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmCallOff(false)}
+                className="cursor-pointer rounded-xl border border-rose-300 bg-white px-4 py-2.5 text-xs font-semibold text-rose-900"
+              >
+                Keep party
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmCallOff(true)}
+              className="mt-3 cursor-pointer rounded-xl border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100"
+            >
+              Call off party
+            </button>
+          )}
+        </section>
+      ) : null}
     </div>
   );
 }

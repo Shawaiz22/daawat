@@ -76,7 +76,13 @@ function PartyCard({ party }: { party: PartyListItem }) {
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1.5">
           <StatusBadge party={party} />
-          <CountdownTimer targetIso={party.startsAt} variant="pill" />
+          {party.calledOffAt ? (
+            <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-semibold text-rose-900">
+              Called off
+            </span>
+          ) : (
+            <CountdownTimer targetIso={party.startsAt} variant="pill" />
+          )}
         </div>
       </div>
 

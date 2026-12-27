@@ -2,7 +2,14 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { Calendar, Clock, Lock, CheckCircle2, XCircle } from "lucide-react";
+import {
+  AlertTriangle,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Lock,
+  XCircle,
+} from "lucide-react";
 import { auth, signIn } from "@/auth";
 import { getInvitePreview, getMembershipForUser } from "@/lib/parties";
 import { getTheme } from "@/lib/themes";
@@ -116,6 +123,19 @@ async function JoinContent({
         ) : null}
       </ThemeSurface>
 
+      {preview.party.calledOffAt ? (
+        <div className="flex items-start gap-2.5 rounded-3xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-950 shadow-sm">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-700" />
+          <div>
+            <p className="font-bold">This party has been called off</p>
+            <p className="mt-0.5 text-xs text-rose-900/80">
+              The host has called off this gathering. New join requests are
+              closed.
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       <div className="rounded-3xl border border-emerald-900/10 bg-white p-5 shadow-sm">
         {!session?.user?.id ? (
           <div className="space-y-3 text-center">
@@ -184,6 +204,16 @@ async function JoinContent({
               </p>
             </div>
           )
+        ) : preview.party.calledOffAt ? (
+          <div className="space-y-2 text-center">
+            <XCircle className="mx-auto h-8 w-8 text-rose-600" />
+            <h2 className="text-base font-semibold text-emerald-950">
+              Party called off
+            </h2>
+            <p className="text-sm text-emerald-900/75">
+              This party was called off by {preview.host.name}.
+            </p>
+          </div>
         ) : !preview.party.joiningOpen ? (
           <div className="space-y-2 text-center">
             <Lock className="mx-auto h-8 w-8 text-emerald-900/50" />

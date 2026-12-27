@@ -3,7 +3,7 @@ import { ObjectId } from "mongodb";
 import { auth } from "@/auth";
 import { ensureIndexes, getDb } from "@/lib/db";
 import type { MembershipDoc, PartyDoc } from "@/lib/parties";
-import { checkInSchema } from "@/lib/validators";
+import { checkInSchema, checkOutSchema } from "@/lib/validators";
 
 export async function POST(
   request: Request,
@@ -130,4 +130,70 @@ export async function POST(
       dishName: member.dishName,
     },
   });
+}
+
+export async function DELETE(
+  request: Request,
+  context: { params: Promise<{ partyId: string }> }
+) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  }
+
+  const { partyId } = await context.params;
+  if (!ObjectId.isValid(partyId)) {
+    return NextResponse.json({ error: "Invalid party ID" }, { status: 400 });
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  const parsed = checkOutSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message || "Invalid check-out request" },
+      { status: 400 }
+    );
+  }
+
+  if (!ObjectId.isValid(parsed.data.memberId)) {
+    return NextResponse.json({ error: "Invalid member ID" }, { status: 400 });
+  }
+
+  await ensureIndexes();
+  const db = await getDb();
+
+  const party = await db
+    .collection<PartyDoc>("parties")
+    .findOne({ _id: new ObjectId(partyId) });
+
+  if (!party) {
+    return NextResponse.json({ error: "Party not found" }, { status: 404 });
+  }
+
+  if (party.hostId !== session.user.id) {
+    return NextResponse.json(
+      { error: "Only the host can check out guests" },
+      { status: 403 }
+    );
+  }
+
+  const member = await db
+    .collection<MembershipDoc>("memberships")
+    .findOne({ _id: new ObjectId(parsed.data.memberId), partyId });
+
+  if (!member) {
+    return NextResponse.json({ error: "Guest not found" }, { status: 404 });
+  }
+
+  await db
+    .collection("memberships")
+    .updateOne({ _id: member._id }, { $set: { checkedInAt: null } });
+
+  return NextResponse.json({ ok: true, id: member._id.toString() });
 }
